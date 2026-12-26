@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartoon Kahani — agsa</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#1b2a4a,#3b2f63 55%,#7a3b69);color:#fff;min-height:100vh}
+  header{text-align:center;padding:28px 16px 8px}
+  header h1{font-size:clamp(28px,6vw,44px)}
+  header p{opacity:.85;margin-top:6px}
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:18px 12px}
+  .tabs button{border:0;border-radius:999px;padding:10px 18px;font-size:16px;cursor:pointer;background:rgba(255,255,255,.15);color:#fff}
+  .tabs button.active{background:#ffb703;color:#222;font-weight:700}
+  .stage{max-width:760px;margin:6px auto 18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:20px 18px 24px;overflow:hidden}
+  .scene{font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;text-align:center}
+  .actors{position:relative;height:150px;margin:10px 0 4px}
+  .actor{position:absolute;bottom:8px;font-size:74px;animation:walk 3.2s ease-in-out infinite alternate}
+  .actor.b{animation-delay:.7s}
+  @keyframes walk{from{transform:translateX(0) translateY(0)}25%{transform:translateX(38px) translateY(-12px)}50%{transform:translateX(76px) translateY(0)}75%{transform:translateX(38px) translateY(-12px)}to{transform:translateX(0) translateY(0)}}
+  .ground{height:10px;border-radius:99px;background:linear-gradient(90deg,#2ec4b6,#ffb703,#ef476f)}
+  .who{text-align:center;font-weight:700;margin-top:16px;color:#ffd166}
+  .line{text-align:center;font-size:clamp(20px,4.5vw,28px);line-height:1.45;margin:8px 6px 4px;min-height:82px}
+  .dots{text-align:center;margin:10px 0 4px;font-size:20px;letter-spacing:6px}
+  .nav{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .nav button{border:0;border-radius:14px;padding:12px 22px;font-size:16px;cursor:pointer;background:#ffb703;color:#222;font-weight:700}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .moral{max-width:760px;margin:0 auto 34px;padding:0 20px;text-align:center;opacity:.92;line-height:1.6}
+  footer{text-align:center;padding:0 16px 30px;opacity:.7;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Cartoon Kahani</h1>
+  <p>Chhoti chhoti kahaniyan, bare bare sabak — Roman Urdu mein</p>
+</header>
+
+<div class="tabs">
+  <button id="tab-lion" class="active" onclick="showStory('lion')">🦁 Haathi aur Sher</button>
+  <button id="tab-rabbit" onclick="showStory('rabbit')">🐰 Khargosh aur Kachhua</button>
+</div>
+
+<main class="stage">
+  <div class="scene" id="sceneLabel"></div>
+  <div class="actors" id="actors"></div>
+  <div class="ground"></div>
+  <div class="who" id="who"></div>
+  <p class="line" id="line"></p>
+  <div class="dots" id="dots"></div>
+  <div class="nav">
+    <button id="prev" onclick="move(-1)">← Peeche</button>
+    <button id="next" onclick="move(1)">Agla Scene →</button>
+  </div>
+</main>
+
+<p class="moral" id="moral"></p>
+<footer>agsa ke liye banayi gayi — Muse ke saath</footer>
+
+<script>
+const stories = {
+  lion: {
+    moral: "Sabak: Mushkil waqt mein jo dost saath khara ho, wohi asal dost hota hai.",
+    scenes: [
+      {label:"Scene 1 — Jungle ki shaam", actors:["🦁","🦋"], who:"Sher ka bacha", line:"“Papa, ruken! Yeh titli kitni pyari hai!”"},
+      {label:"Scene 2 — Chaandni raat", actors:["🦁","🌙"], who:"Sher ka bacha", line:"“Mama... Papa... aap kahan hain?”"},
+      {label:"Scene 3 — Baarish wali raat", actors:["🐘","🦁"], who:"Haathi", line:"“Daro mat chotu, raat guzarne tak main yahan hoon.”"},
+      {label:"Scene 4 — Subah ka milan", actors:["🐘","🦁"], who:"Papa Sher", line:"“Shukriya dost... tumne hamari duniya bacha li.”"}
+    ]
+  },
+  rabbit: {
+    moral: "Sabak: Asal jeet woh hai jo dost ke saath mile.",
+    scenes: [
+      {label:"Scene 1 — Race ki shuruaat", actors:["🐰","🐢"], who:"Khargosh", line:"“Main to pal bhar mein jeet jaoon ga!”"},
+      {label:"Scene 2 — Jungle ka rasta", actors:["🐢","🌳"], who:"Kachhua", line:"“Dheere sahi, main rukoon ga nahi.”"},
+      {label:"Scene 3 — Keechad mein phansa dost", actors:["🐰","🐢"], who:"Khargosh", line:"“Ruko dost, main tumhein akela nahi chhoroon ga.”"},
+      {label:"Scene 4 — Saath saath jeet", actors:["🐢","🏁"], who:"Kachhua", line:"“Asal jeet woh hai jo dost ke saath mile.”"}
+    ]
+  }
+};
+let current = "lion", index = 0;
+function render(){
+  const story = stories[current], scene = story.scenes[index];
+  document.getElementById("sceneLabel").textContent = scene.label;
+  document.getElementById("actors").innerHTML = scene.actors.map((a,i)=>
+    `<span class="actor${i?" b":""}" style="left:${18+i*42}%">${a}</span>`).join("");
+  document.getElementById("who").textContent = scene.who;
+  document.getElementById("line").textContent = scene.line;
+  document.getElementById("dots").textContent = story.scenes.map((_,i)=>i===index?"●":"○").join("");
+  document.getElementById("moral").textContent = index===story.scenes.length-1 ? story.moral : "";
+  document.getElementById("prev").disabled = index===0;
+  document.getElementById("next").disabled = index===story.scenes.length-1;
+  document.getElementById("tab-lion").classList.toggle("active", current==="lion");
+  document.getElementById("tab-rabbit").classList.toggle("active", current==="rabbit");
+}
+function showStory(name){ current=name; index=0; render(); }
+function move(step){ index=Math.min(3,Math.max(0,index+step)); render(); }
+render();
+</script>
+</body>
+</html>
